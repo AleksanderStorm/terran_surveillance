@@ -23,9 +23,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ruff
-        run: uv pip install --system ruff
+        run: uv pip install ruff
       - name: Run ruff check
-        run: ruff check src/ tests/
+        run: uv run ruff check src/ tests/
 
   test:
     name: Pytest & CLI Smoke (Python 3.12)
@@ -37,10 +37,8 @@ jobs:
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: pyproject.toml
-      - name: Create venv and install package
-        run: |
-          uv venv
-          uv pip install -e ".[dev,titiler]"
+      - name: Install package and dependencies
+        run: uv pip install -e ".[dev,titiler]"
       - name: Run test suite (strict warnings)
         run: uv run pytest -v -W error
       - name: CLI smoke check
