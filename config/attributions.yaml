@@ -1,0 +1,182 @@
+# Dynamic attribution registry mapped to source_adapter and source_dataset (Spec §6.5 & §11.5 #3).
+# License tiers: PERMISSIVE | SHARE_ALIKE_ODBL | NON_COMMERCIAL | SELF_OWNED_RF
+
+esa_copernicus:
+  license_tier: PERMISSIVE
+  license_name: Copernicus Open Data License
+  attribution_text: "Contains modified Copernicus Sentinel data (ESA)"
+  url: "https://dataspace.copernicus.eu/"
+
+dlr_airbus:
+  license_tier: PERMISSIVE
+  license_name: Copernicus DEM License
+  attribution_text: "Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018"
+  url: "https://dataspace.copernicus.eu/"
+
+planetary_computer:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0 / Copernicus Open
+  attribution_text: "Sentinel-1 RTC and EO data via Microsoft Planetary Computer (contains modified Copernicus Sentinel data)"
+  url: "https://planetarycomputer.microsoft.com/"
+
+earth_search:
+  license_tier: PERMISSIVE
+  license_name: Copernicus Open Data License
+  attribution_text: "Sentinel-2 Collection 1 L2A COGs via Element 84 Earth Search (contains modified Copernicus Sentinel data)"
+  url: "https://earth-search.aws.element84.com/v1"
+
+nasa_opera:
+  license_tier: PERMISSIVE
+  license_name: NASA Open Data
+  attribution_text: "NASA OPERA RTC-S1 and HLS products provided by NASA JPL / ASF DAAC"
+  url: "https://www.jpl.nasa.gov/go/opera"
+
+kystverket_tcp:
+  license_tier: PERMISSIVE
+  license_name: NLOD 2.0
+  attribution_text: "Live AIS data provided by Kystverket (Norwegian Coastal Administration), NLOD 2.0"
+  url: "https://www.kystverket.no/sjovegen/ais/"
+
+kystverket_hais:
+  license_tier: PERMISSIVE
+  license_name: NLOD 2.0
+  attribution_text: "Historical AIS data (HAIS / Kystdatahuset) provided by Kystverket, NLOD 2.0"
+  url: "https://kystdatahuset.no/"
+
+barentswatch:
+  license_tier: PERMISSIVE
+  license_name: NLOD 2.0
+  attribution_text: "Maritime AIS vessel data provided by BarentsWatch and Kystverket (NLOD 2.0)"
+  url: "https://www.barentswatch.no/"
+
+ngu_berggrunn:
+  license_tier: PERMISSIVE
+  license_name: NLOD 2.0
+  attribution_text: "Bedrock geology (Berggrunn) provided by NGU (Geological Survey of Norway), NLOD 2.0"
+  url: "https://www.ngu.no/"
+
+ngu_losmasser:
+  license_tier: PERMISSIVE
+  license_name: NLOD 2.0
+  attribution_text: "Quaternary surficial deposits (Losmasser) provided by NGU (Geological Survey of Norway), NLOD 2.0"
+  url: "https://www.ngu.no/"
+
+ngu_mareano:
+  license_tier: PERMISSIVE
+  license_name: NLOD 2.0
+  attribution_text: "Marine seabed sediments and geohazards (MAREANO / NGU), NLOD 2.0"
+  url: "https://www.mareano.no/"
+
+emodnet_geology:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "Seabed geology data provided by EMODnet Geology / European Commission (CC BY 4.0)"
+  url: "https://emodnet.ec.europa.eu/en/geology"
+
+emodnet_bathymetry:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "European bathymetry DTM provided by EMODnet Bathymetry / European Commission (CC BY 4.0)"
+  url: "https://emodnet.ec.europa.eu/en/bathymetry"
+
+kartverket_bathymetry:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "Bathymetry data provided by Kartverket (Norwegian Mapping Authority), CC BY 4.0"
+  url: "https://www.kartverket.no/"
+
+kartverket_dtm:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "National Elevation Model (NDH EPSG:25833) provided by Kartverket (Norwegian Mapping Authority), CC BY 4.0"
+  url: "https://hoydedata.no/"
+
+mapterhorn:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0 / Copernicus Open
+  attribution_text: "3D terrain tiles provided by Mapterhorn (incorporating Kartverket DTM and Copernicus GLO-30)"
+  url: "https://source.coop/mapterhorn/mapterhorn"
+
+digitraffic:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "Maritime AIS data provided by Fintraffic Digitraffic (CC BY 4.0)"
+  url: "https://www.digitraffic.fi/en/marine-traffic/"
+
+dma:
+  license_tier: PERMISSIVE
+  license_name: Danish PSI Act / DMA Open Data
+  attribution_text: "Historical AIS data provided by the Danish Maritime Authority (DMA)"
+  url: "https://www.dma.dk/"
+
+noaa_marinecadastre:
+  license_tier: PERMISSIVE
+  license_name: CC0 1.0
+  attribution_text: "U.S. AIS archive provided by NOAA / BOEM MarineCadastre (CC0 1.0)"
+  url: "https://marinecadastre.gov/ais/"
+
+alphaearth:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "AlphaEarth Foundations 10 m satellite embeddings (CC BY 4.0)"
+  url: "https://source.coop/tge-labs/aef"
+
+satlas_pretrain:
+  license_tier: PERMISSIVE
+  license_name: ODC-BY / Apache 2.0
+  attribution_text: "SatlasPretrain foundation weights by Allen Institute for AI (ODC-BY; code Apache 2.0)"
+  url: "https://satlas-pretrain.allen.ai/"
+
+adsb_lol:
+  license_tier: SHARE_ALIKE_ODBL
+  license_name: ODbL 1.0
+  attribution_text: "ADS-B aircraft data provided by adsb.lol under Open Database License (ODbL 1.0)"
+  url: "https://www.adsb.lol/"
+
+adsb_fi:
+  license_tier: NON_COMMERCIAL
+  license_name: Non-Commercial Personal Research
+  attribution_text: "ADS-B aircraft data provided by adsb.fi (https://adsb.fi) - personal non-commercial research only"
+  url: "https://adsb.fi/"
+
+macrostrat:
+  license_tier: PERMISSIVE
+  license_name: CC BY 4.0
+  attribution_text: "Geologic map data provided by Macrostrat (CC BY 4.0; includes per-source_id citations)"
+  url: "https://macrostrat.org/"
+
+usgs_sgmc:
+  license_tier: PERMISSIVE
+  license_name: US Public Domain / CC0
+  attribution_text: "State Geologic Map Compilation (SGMC) provided by the U.S. Geological Survey (USGS)"
+  url: "https://doi.org/10.5066/P1A3DQZK"
+
+gebco:
+  license_tier: PERMISSIVE
+  license_name: Public Domain / CC BY 4.0
+  attribution_text: "Global bathymetry provided by the GEBCO Compilation Group"
+  url: "https://www.gebco.net/"
+
+gfw:
+  license_tier: NON_COMMERCIAL
+  license_name: CC BY-NC 4.0
+  attribution_text: "Maritime analytics provided by Global Fishing Watch (CC BY-NC 4.0, non-commercial only)"
+  url: "https://globalfishingwatch.org/"
+
+opensky:
+  license_tier: NON_COMMERCIAL
+  license_name: OpenSky Non-Commercial License
+  attribution_text: "ADS-B data provided by The OpenSky Network (non-commercial research only)"
+  url: "https://opensky-network.org/"
+
+overture_maps:
+  license_tier: SHARE_ALIKE_ODBL
+  license_name: ODbL 1.0
+  attribution_text: "Base cartography layers provided by Overture Maps Foundation (ODbL 1.0)"
+  url: "https://overturemaps.org/"
+
+rtl_sdr:
+  license_tier: SELF_OWNED_RF
+  license_name: Self-Owned RF Reception
+  attribution_text: "Local self-operated RTL-SDR AIS / ADS-B RF receiver"
+  url: "https://localhost"

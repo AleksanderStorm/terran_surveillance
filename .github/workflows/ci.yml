@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Ruff Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: uv pip install ruff
+      - name: Run ruff check
+        run: uv run ruff check src/ tests/
+
+  test:
+    name: Pytest & CLI Smoke (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install package and dependencies
+        run: uv pip install -e ".[dev,titiler]"
+      - name: Run test suite (strict warnings)
+        run: uv run pytest -v -W error
+      - name: CLI smoke check
+        run: |
+          uv run terran --help
+          uv run terran aoi --help
+          uv run terran geology --help
+          uv run terran stac --help
+          uv run terran cube --help
+          uv run terran backfill --help
+          uv run terran tracks --help
+          uv run terran cv --help
+          uv run terran manifest --help
+          uv run terran probe --help
+
+  infra-and-policy:
+    name: Docker Compose & Anti-Goal Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose configs
+        run: |
+          docker compose config -q
+          docker compose --profile public-https config -q
+      - name: Anti-goal static audit
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+          if rg -n "aisstream\.io|stackstac|pg_tileserv|timvt|stac\.dataspace\.copernicus\.eu/v1|eodata\.cloudferro\.com" src/ config/ docker/ docker-compose.yml pyproject.toml .env.example; then
+            echo "::error::Forbidden or deprecated endpoint/package detected!"
+            exit 1
+          fi
+          echo "Anti-goal audit clean."

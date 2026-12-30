@@ -1,0 +1,52 @@
+# Terran Surveillance - Optional Reverse Proxy Configuration (Spec §5.2 & §11.3)
+# Unifies API, Martin PMTiles, TiTiler COG/Zarr tiles, and Phase 2 static bundle on one origin.
+# Recommended: pair with Cloudflare Tunnel + Cloudflare Access, or enable bcrypt basic_auth below.
+
+{$TERRAN_SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Optional standalone auth when not behind Tailscale Serve or Cloudflare Access:
+	# basic_auth {
+	# 	{$TERRAN_BASIC_AUTH_USER} {$TERRAN_BASIC_AUTH_HASH}
+	# }
+
+	# FastAPI REST, GeoArrow IPC, and /api/v1/live/traffic WebSocket
+	handle /api/* {
+		reverse_proxy api-scheduler:8000
+	}
+
+	# Martin PMTiles static geology, seabed, and terrain tiles
+	handle_path /tiles/* {
+		header Cache-Control "public, max-age=3600"
+		reverse_proxy martin:3000
+	}
+
+	# Local-mount TiTiler COG & Zarr v3 dynamic raster tiles (zero upstream secrets)
+	handle /cog/* {
+		header Cache-Control "private, max-age=300"
+		reverse_proxy titiler:8080
+	}
+
+	handle /zarr/* {
+		header Cache-Control "private, max-age=300"
+		reverse_proxy titiler:8080
+	}
+
+	handle /algorithms* {
+		reverse_proxy titiler:8080
+	}
+
+	# Phase 2 Vite React/TS operational cockpit static bundle
+	handle {
+		root * /data/web
+		try_files {path} /index.html
+		file_server
+	}
+}
