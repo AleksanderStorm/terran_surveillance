@@ -1,0 +1,162 @@
+# Terran Surveillance - Single-VPS File-First Hybrid Lakehouse Stack (Spec §5.2 & §11.3)
+# Default deployment binds all published ports strictly to 127.0.0.1 for private Tailscale Serve
+# or Cloudflare Tunnel ingress. Enable the optional reverse proxy via:
+#   docker compose --profile public-https up -d
+
+services:
+  collector-worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.collector
+    restart: unless-stopped
+    networks:
+      - terran-net
+    expose:
+      - "8090"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TERRAN_DATA_DIR: /data
+      TERRAN_LICENSE_PROFILE: ${TERRAN_LICENSE_PROFILE:-personal_research}
+      TERRAN_STRIP_PRIVATE_CLASS_B: ${TERRAN_STRIP_PRIVATE_CLASS_B:-true}
+    volumes:
+      - ${TERRAN_HOST_DATA_DIR:-./data}/tracks/staging:/data/tracks/staging:rw
+      - ${TERRAN_HOST_DATA_DIR:-./data}/sqlite:/data/sqlite:rw
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: ${TERRAN_COLLECTOR_MEMORY_LIMIT:-512M}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8090/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  api-scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    restart: unless-stopped
+    networks:
+      - terran-net
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TERRAN_DATA_DIR: /data
+      TERRAN_LICENSE_PROFILE: ${TERRAN_LICENSE_PROFILE:-personal_research}
+      TERRAN_STRIP_PRIVATE_CLASS_B: ${TERRAN_STRIP_PRIVATE_CLASS_B:-true}
+      TERRAN_DUCKDB_MEMORY_LIMIT: ${TERRAN_DUCKDB_MEMORY_LIMIT:-6GB}
+      TERRAN_DUCKDB_THREADS: ${TERRAN_DUCKDB_THREADS:-4}
+      TERRAN_COLLECTOR_WS_URL: ws://collector-worker:8090/ws
+    volumes:
+      - ${TERRAN_HOST_DATA_DIR:-./data}:/data:rw
+    depends_on:
+      - collector-worker
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: ${TERRAN_API_MEMORY_LIMIT:-8G}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  martin:
+    image: ghcr.io/maplibre/martin:v1.0.0
+    restart: unless-stopped
+    networks:
+      - terran-net
+    ports:
+      - "127.0.0.1:3000:3000"
+    command: ["--config", "/config/martin.yaml"]
+    volumes:
+      - ${TERRAN_HOST_DATA_DIR:-./data}/tiles:/data/tiles:ro
+      - ./config/martin.yaml:/config/martin.yaml:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: ${TERRAN_MARTIN_MEMORY_LIMIT:-256M}
+
+  titiler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.titiler
+    restart: unless-stopped
+    networks:
+      - terran-net
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+      VSI_CACHE: "TRUE"
+      VSI_CACHE_SIZE: "134217728"
+      GDAL_HTTP_MERGE_CONSECUTIVE_RANGES: "YES"
+      GDAL_CACHEMAX: "256"
+      WORKERS_PER_CORE: "1"
+      MAX_WORKERS: "2"
+    volumes:
+      - ${TERRAN_HOST_DATA_DIR:-./data}/rasters:/data/rasters:ro
+      - ${TERRAN_HOST_DATA_DIR:-./data}/cubes:/data/cubes:ro
+      - ${TERRAN_HOST_DATA_DIR:-./data}/detections:/data/detections:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: ${TERRAN_TITILER_MEMORY_LIMIT:-2G}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:2-alpine
+    profiles:
+      - public-https
+    restart: unless-stopped
+    networks:
+      - terran-net
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    environment:
+      TERRAN_SITE_ADDRESS: ${TERRAN_SITE_ADDRESS:-:80}
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${TERRAN_HOST_DATA_DIR:-./data}/web:/data/web:ro
+      - caddy_data:/data/caddy
+      - caddy_config:/config/caddy
+    depends_on:
+      - api-scheduler
+      - martin
+      - titiler
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+networks:
+  terran-net:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

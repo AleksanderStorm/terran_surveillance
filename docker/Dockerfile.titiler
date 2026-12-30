@@ -1,0 +1,22 @@
+FROM ghcr.io/developmentseed/titiler:latest
+
+WORKDIR /app
+
+COPY pyproject.toml README.md ./
+COPY src/terran/__init__.py ./src/terran/__init__.py
+COPY src/terran/titiler_algos ./src/terran/titiler_algos
+
+RUN pip install --no-cache-dir \
+    "titiler.core>=2.5.0" \
+    "titiler.xarray>=2.5.0" \
+    "titiler.mosaic>=2.5.0" \
+    "zarr>=3.0" \
+    "zarrs>=0.1" \
+    "rioxarray>=0.17" \
+    && pip install --no-cache-dir --no-deps .
+
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8080
+
+CMD ["uvicorn", "terran.titiler_algos.sar:create_titiler_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--workers", "2"]

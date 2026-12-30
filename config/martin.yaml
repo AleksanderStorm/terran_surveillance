@@ -1,0 +1,18 @@
+# Terran Surveillance - Martin Vector & PMTiles Server Configuration (Spec §5.2 & §5.3)
+# Serves static compiled geology, seabed, geohazard, and optional terrain .pmtiles from /data/tiles.
+
+listen_addresses: "0.0.0.0:3000"
+keep_alive: 75
+worker_processes: 2
+cache_size_mb: 128
+
+cors:
+  origin:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:8000"
+  max_age: 3600
+
+pmtiles:
+  allow_http: false
+  paths:
+    - /data/tiles
