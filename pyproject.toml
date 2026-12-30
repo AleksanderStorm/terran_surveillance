@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "terran-surveillance"
+version = "0.1.0"
+description = "File-first hybrid geospatial lakehouse for EO change detection, traffic correlation, and geological context."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "duckdb>=2.0.0,<2.1.0",
+    "pyarrow>=18.0",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "h3>=4.0",
+    "xxhash>=3.5",
+    "numpy>=1.26",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+    "rasterio>=1.4",
+    "rioxarray>=0.17",
+    "xarray>=2024.10",
+    "zarr>=3.0",
+    "zarrs>=0.1",
+    "pyogrio>=0.10",
+    "pystac-client>=0.8",
+    "planetary-computer>=1.0",
+    "odc-stac>=0.5.3",
+    "rustac>=0.5",
+    "obstore>=0.4",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "apscheduler>=3.10,<4.0",
+    "aiohttp>=3.11",
+    "aiomqtt>=2.3",
+    "pyais>=2.9",
+    "typer>=0.15",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+titiler = [
+    "titiler.core",
+    "titiler.xarray",
+    "titiler.mosaic",
+]
+ui = [
+    "marimo",
+    "lonboard>=0.17.0",
+]
+ml = [
+    "omnicloudmask>=1.7",
+]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "respx",
+]
+
+[project.scripts]
+terran = "terran.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/terran"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

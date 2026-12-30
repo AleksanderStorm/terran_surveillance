@@ -1,0 +1,23 @@
+# Virtual environments & local uv lock
+.venv/
+uv.lock
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Test, lint & coverage caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local runtime data & secrets
+data/
+.env
+*.db-wal
+*.db-shm
